@@ -1,0 +1,31 @@
+from time import time
+page.context.set_offline(True)
+page.reload()
+page.wait_for_function('document.body.classList.contains("ready")')
+page.set_viewport_size({'width':1600,'height':960})
+page.wait_for_timeout(1030)
+page.screenshot(path=here/'preview.png')
+print('offline works')
+page.click('#save')
+with page.expect_download() as png: page.click('#png')
+png.value.save_as(here/'card.png')
+page.click('#batch');page.click('#same')
+page.click('#goBatch')
+page.wait_for_timeout(420)
+positions=page.evaluate('[...hitBoxes.values()].map(v=>v.angle)')
+page.wait_for_timeout(850)
+later=page.evaluate('[...hitBoxes.values()].map(v=>v.angle)')
+print('angles',positions,later)
+assert sum(abs(x-y)>.015 for x,y in zip(positions,later))>=2
+page.emulate_media(reduced_motion="reduce")
+page.reload()
+page.wait_for_function('document.body.classList.contains("ready")')
+assert page.is_visible('#animate') and page.evaluate('time')==0
+page.click('#animate')
+page.wait_for_timeout(400)
+assert page.evaluate('time')>0
+page.click('#animate')
+print('Reduced motion manual playback works')
+page.wait_for_timeout(900)
+assert page.evaluate('reduced')
+

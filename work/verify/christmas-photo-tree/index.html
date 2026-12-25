@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06142c">
+<meta name="referrer" content="no-referrer">
+<title>圣诞拾光 · 我的照片圣诞树</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23062730' d='M20 0 40 36 0 36Z'/%3E%3Cpath fill='%23fdd37e' d='m20 0 2.6 6.2L29 7l-5 4 1.5 6.4L20 14l-5.5 3.4L16 11l-5-4 6.4-.8Z'/%3E%3C/svg%3E">
+<style>
+{{css}}
+</style>
+</head>
+<body>
+<main id="stage">
+  <canvas id="scene" aria-label="雪夜中的照片圣诞树，拖动照片可调整位置，点击可编辑"></canvas>
+  <div id="hint"><i data-icon="hand"></i>拖动照片调整位置<span>·</span>点击照片编辑</div>
+  <div id="history" class="toolbox">
+    <button id="undo" title="撤销 (Ctrl + Z)" aria-label="撤销" data-icon="undo" disabled></button>
+    <button id="redo" title="重做 (Ctrl + Y)" aria-label="重做" data-icon="redo" disabled></button>
+    <div class="divider"></div>
+    <button id="reset"><i data-icon="reset"></i>重置</button>
+  </div>
+  <div id="dropArea"><i data-icon="upload"></i><b>松开即可添加照片</b><small>照片只在你的设备上处理</small></div>
+</main>
+<header>
+  <div class="brand" aria-hidden="true">
+    <svg viewBox="0 0 45 54" fill="none" aria-hidden="true">
+      <path d="m22.5 0 1.8 5 5.3.2-4.2 3.2 1.5 5-4.4-3-4.4 3 1.5-5-4.2-3.2 5.3-.2Z" fill="currentColor"/>
+      <g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22.5 13C21 19 14 22 11 24c7 3 14 1 21-3M23 14c3 6 8 8 11 10-1 .6-3.7 1.2-5 1.4 2.4 3.9 6 6.2 9 8-13 6-24 5-33 3 5-3 10-7 11-10M12.5 38l-9 7c12 4 28.5 3 38-1-4.5-2-8-6-10-8M22.5 48v4" stroke-width="1.65"/>
+        <path d="M9 33c8-1 14-3 19-6M9 43c8 0 16-2 23-6" stroke-width="1.3"/>
+      </g>
+      <path d="m6 13 1 3 3 1-3 1-1 3-1-3-3-1 3-1zm31-3 .8 2.3 2.2.7-2.2.7L37 16l-.8-2.3L34 13l2.2-.7z" fill="currentColor"/>
+    </svg>
+  </div>
+  <nav aria-label="场景和保存">
+    <button id="animate" class="circle" title="播放动画" aria-label="播放动画" data-icon="play" hidden></button>
+    <button id="audio" class="circle" title="播放音乐" aria-label="播放音乐" aria-pressed="false" data-icon="music"></button>
+    <button id="snow" class="circle" title="关闭飘雪" aria-label="关闭飘雪" aria-pressed="true" data-icon="snow"></button>
+    <button id="preview" class="circle" title="沉浸预览" aria-label="沉浸预览" data-icon="expand"></button>
+    <button id="save" class="gold"><i data-icon="download"></i>保存作品</button>
+    <button id="return" class="circle" title="回到装饰面板" aria-label="回到装饰面板" data-icon="shrink"></button>
+  </nav>
+</header>
+<aside id="panel" aria-label="装饰面板">
+  <div class="panel-heading">
+    <h2><i data-icon="spark"></i><span id="panelTitle">装饰圣诞树</span></h2>
+    <button id="clear" class="plain"><i data-icon="trash"></i>清空</button>
+    <button id="finish" class="plain edit-only"><i data-icon="check"></i>完成</button>
+  </div>
+  <section class="library">
+    <div class="between">
+      <h3 id="libraryHeading">照片库</h3>
+      <div class="row">
+        <button id="manage" class="text-btn" hidden>管理</button>
+        <button id="upload" class="text-btn"><i data-icon="upload"></i>上传照片</button>
+      </div>
+    </div>
+    <div id="tiles" class="grid" aria-label="选择照片"></div>
+  </section>
+  <section class="options">
+    <h3>相框样式</h3>
+    <div class="choices" id="frames" role="group" aria-label="相框样式">
+      <button data-index="0"><i data-icon="instant"></i>拍立得</button>
+      <button data-index="1"><i data-icon="sphere"></i>水晶球</button>
+      <button data-index="2"><i data-icon="frame"></i>金相框</button>
+    </div>
+  </section>
+  <section class="options">
+    <h3>悬挂方式</h3>
+    <div class="choices" id="motions" role="group" aria-label="悬挂方式">
+      <button data-index="0"><i data-icon="wind"></i>随风摆动</button>
+      <button data-index="1"><i data-icon="float"></i>轻轻漂浮</button>
+      <button data-index="2"><i data-icon="pin"></i>静止</button>
+    </div>
+  </section>
+  <div class="edit-only scales">
+    <label for="size">大小</label><input id="size" type="range" min="60" max="155" step="1" value="100">
+    <button id="crop" class="text-btn"><i data-icon="crop"></i>取景</button>
+  </div>
+  <footer id="addTools">
+    <button id="add" class="gold"><i data-icon="plus"></i>挂上照片</button>
+    <button id="batch" class="outline"><i data-icon="wand"></i>批量装饰</button>
+  </footer>
+  <footer id="editTools" class="edit-only">
+    <button id="viewPhoto" class="outline"><i data-icon="eye"></i>大图</button>
+    <button id="clone" class="outline"><i data-icon="copy"></i>复制</button>
+    <button id="remove" class="outline"><i data-icon="trash"></i>取下</button>
+  </footer>
+</aside>
+<input id="file" type="file" multiple accept="image/*" hidden>
+<div id="message" role="status"></div>
+<dialog id="modal" aria-labelledby="modalTitle">
+  <div class="between"><h2 id="modalTitle"></h2><button class="close" id="close" aria-label="关闭" data-icon="x"></button></div>
+  <div id="content"></div>
+</dialog>
+<div id="boot"><div class="starlight">✦</div>正在点亮圣诞树</div>
+<!-- 自包含素材。此处也可插入由「保存动态网页」生成的作品。 -->
+<script id="postcard" type="application/json">null</script>
+<script id="assets" type="application/json">{"sky":"data:image/webp;base64,{{snow}}","gifts":"data:image/webp;base64,{{gifts}}","library":"data:image/webp;base64,{{atlas}}"}</script>
+<script>
+{{scene}}
+{{app}}
+</script>
+</body>
+</html>
